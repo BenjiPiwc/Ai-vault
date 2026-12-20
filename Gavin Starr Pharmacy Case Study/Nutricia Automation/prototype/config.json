@@ -1,0 +1,16 @@
+{
+  "pharmacy_name": "Gavin Starr Pharmacy",
+  "lead_days": 3,
+  "mirror_file": "sample_data/Mirror.xlsx",
+  "log_file": "sample_data/log.xlsx",
+  "stale_after_hours": 24,
+  "follow_up_after_hours": 24,
+
+  "ask_yes_no": true,
+  "message_template": "Hi {first_name}, this is {pharmacy}. Your Nutricia supply is due on {due_date}.",
+  "yes_no_line": " Reply YES to have it ready, or NO if you don't need it.",
+
+  "sender_mode": "dryrun",
+  "test_mode": true,
+  "test_phone": ""
+}
