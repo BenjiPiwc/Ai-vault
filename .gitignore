@@ -1,5 +1,6 @@
 # Code lives in its own repo (benjipiwc/front-desk-agent)
 Front Desk Agent/
+DM Booking Agent/
 
 # Mac / Windows junk
 .DS_Store
@@ -19,4 +20,15 @@ node_modules/
 .env
 *.xlsx
 *.xls
+*.xlsm
+*.xlsb
+*.ods
 *.csv
+
+# API keys: never sync
+keys.env
+*.env
+Archive/Pipeline/data/
+
+# Rebuildable folders
+.venv/

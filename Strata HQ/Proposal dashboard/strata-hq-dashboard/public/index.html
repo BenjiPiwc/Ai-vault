@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Strata HQ · Workspace</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@500;700&family=Lato:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div class="app">
+
+  <aside class="side">
+    <div class="brand"><img src="/logo.png" alt="Strata HQ"><span>Workspace</span></div>
+    <nav id="nav">
+      <button data-tab="proposals" class="active">Proposals</button>
+      <button data-tab="history">Past proposals</button>
+      <div class="navlabel">Coming soon</div>
+      <button data-tab="brief" class="soon">Morning brief</button>
+      <button data-tab="email" class="soon">Email sorting</button>
+      <button data-tab="filing" class="soon">Document filing</button>
+    </nav>
+    <div class="usage">
+      <div class="lbl">Proposals this month</div>
+      <div class="num"><span id="usageNum">0</span> of 20</div>
+      <div class="bar"><i id="usageBar"></i></div>
+    </div>
+    <div class="who">Daniel · Strata HQ<br><span>Private to this computer</span></div>
+  </aside>
+
+  <main class="main">
+    <section id="tab-proposals">
+      <header class="pagehead">
+        <h1>New proposal</h1>
+        <p>Drop in a building's folder. Every fact shows the file it came from, and anything missing is flagged.</p>
+      </header>
+
+      <ol class="steps">
+        <li id="st1" class="on"><b>1</b> Building folder</li>
+        <li id="st2"><b>2</b> Check the facts</li>
+        <li id="st3"><b>3</b> Your section</li>
+        <li id="st4"><b>4</b> Download</li>
+      </ol>
+
+      <div id="step1" class="card">
+        <label class="drop" id="drop">
+          <input type="file" id="pick" multiple hidden>
+          <strong>Drag the building folder here</strong>
+          <span>or click to choose files. PDF (including scans), Word, Excel.</span>
+        </label>
+        <div class="row center"><button class="btn ghost small" id="pickFolder" type="button">Choose a whole folder</button>
+          <input type="file" id="pickDir" webkitdirectory multiple hidden></div>
+        <ul class="files" id="fileList"></ul>
+        <div class="row" id="readRow" hidden>
+          <button class="btn" id="readBtn">Read these files</button>
+          <button class="btn ghost" id="clearBtn">Clear</button>
+          <span class="muted" id="readMsg"></span>
+        </div>
+      </div>
+
+      <div id="step2" hidden>
+        <div class="tiles">
+          <div class="tile ok"><b id="cOk">0</b>Found and checked</div>
+          <div class="tile check"><b id="cCheck">0</b>Need a look</div>
+          <div class="tile missing"><b id="cMissing">0</b>Missing</div>
+          <div class="tile manual"><b id="cManual">0</b>You fill in</div>
+        </div>
+        <div class="card flush">
+          <table>
+            <thead><tr><th>Field</th><th>Value</th><th>Source</th><th>Status</th></tr></thead>
+            <tbody id="fields"></tbody>
+          </table>
+        </div>
+        <div class="row"><button class="btn" id="to3">Continue</button><span class="muted">Type straight into any value to fix it, or ask in the chat.</span></div>
+      </div>
+
+      <div id="step3" hidden>
+        <div class="card">
+          <label class="lbl2" for="toWho">Proposal is for</label>
+          <input class="inp" id="toWho" placeholder="e.g. The Strata Committee, SP 41X87">
+          <label class="lbl2" for="notes">Your notes from meeting them (optional)</label>
+          <textarea id="notes" rows="3" placeholder="e.g. Committee is frustrated with slow responses and the lift breakdowns."></textarea>
+        </div>
+        <div class="card">
+          <div class="row between"><h3>Why Strata HQ <span class="draft" id="draftTag">DRAFT</span></h3>
+            <button class="btn ghost small" id="draftBtn">Draft it for me</button></div>
+          <textarea id="own" rows="9" placeholder="Write this section yourself, or press 'Draft it for me'."></textarea>
+          <label class="approve"><input type="checkbox" id="ownOk"> I've read and approved this section</label>
+        </div>
+        <div class="row"><button class="btn" id="to4">Make proposal</button><button class="btn ghost" id="back2">Back to facts</button></div>
+      </div>
+
+      <div id="step4" hidden>
+        <div class="row">
+          <button class="btn" id="dlWord">Download Word (to edit)</button>
+          <button class="btn ghost" id="dlPdf">Save as PDF (to send)</button>
+          <button class="btn ghost" id="finish">Finish and delete documents</button>
+        </div>
+        <div class="paper" id="preview"></div>
+      </div>
+    </section>
+
+    <section id="tab-history" hidden>
+      <header class="pagehead"><h1>Past proposals</h1><p>Only the finished proposal is kept. Building documents are deleted when you finish.</p></header>
+      <div class="card flush"><table><thead><tr><th>Building</th><th>Made</th><th>Status</th></tr></thead><tbody id="hist"></tbody></table>
+      <p class="muted pad" id="histEmpty">No proposals yet.</p></div>
+    </section>
+
+    <section id="tab-brief" hidden><div class="soonpage"><h2>Morning brief</h2><p>Your inbox summary by building, urgent first, here every morning.</p><span class="pill check">Coming soon</span></div></section>
+    <section id="tab-email" hidden><div class="soonpage"><h2>Email sorting</h2><p>Your piles (needs you, forward, reply ready, FYI) and drafts in one place.</p><span class="pill check">Coming soon</span></div></section>
+    <section id="tab-filing" hidden><div class="soonpage"><h2>Document filing</h2><p>Drop in PDFs and they're named and filed into the right lot folder.</p><span class="pill check">Coming soon</span></div></section>
+  </main>
+
+  <aside class="chat">
+    <header>Assistant<span>Ask about this building, or tell it what to change</span></header>
+    <div class="msgs" id="msgs"></div>
+    <div class="chips" id="chips"></div>
+    <form class="input" id="chatForm"><input id="chatIn" maxlength="2000" placeholder="Type a message…" autocomplete="off"><button class="btn small" id="sendBtn">Send</button></form>
+  </aside>
+</div>
+<div class="toast" id="toast"></div>
+<script src="/app.js"></script>
+</body>
+</html>

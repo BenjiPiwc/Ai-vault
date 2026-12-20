@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nutricia reminders</title>
+<style>
+  :root { --bg:#f6f7f9; --card:#fff; --ink:#1d2430; --mute:#667085; --line:#e4e7ec;
+          --ok:#067647; --okbg:#ecfdf3; --warn:#b54708; --warnbg:#fffaeb; --err:#b42318; --errbg:#fef3f2; --brand:#155eef; }
+  * { box-sizing:border-box }
+  body { margin:0; font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif; background:var(--bg); color:var(--ink) }
+  .wrap { max-width:1080px; margin:0 auto; padding:20px 16px 60px }
+  header { display:flex; flex-wrap:wrap; gap:12px; align-items:baseline; justify-content:space-between }
+  h1 { font-size:22px; margin:0 } h2 { font-size:17px; margin:28px 0 10px }
+  .pill { display:inline-block; padding:2px 10px; border-radius:99px; font-size:13px; font-weight:600 }
+  .dry { background:var(--warnbg); color:var(--warn) } .live { background:var(--errbg); color:var(--err) }
+  .banner { padding:10px 14px; border-radius:8px; margin:12px 0; font-size:14px }
+  .b-ok { background:var(--okbg); color:var(--ok) } .b-err, .b-stale { background:var(--errbg); color:var(--err) }
+  .b-info { background:var(--card); border:1px solid var(--line); color:var(--mute) }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; overflow:auto }
+  table { width:100%; border-collapse:collapse; min-width:640px }
+  th, td { text-align:left; padding:10px 12px; border-bottom:1px solid var(--line); vertical-align:top }
+  th { font-size:12px; text-transform:uppercase; letter-spacing:.04em; color:var(--mute); background:#fafbfc }
+  tr:last-child td { border-bottom:0 }
+  .msg { color:var(--mute); font-size:13.5px; max-width:460px }
+  .blocked td { opacity:.55 } .why { color:var(--err); font-size:13px; opacity:1 }
+  .bar { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-top:12px }
+  input[type=text] { padding:8px 10px; border:1px solid var(--line); border-radius:6px; font:inherit }
+  button { padding:9px 16px; border:0; border-radius:6px; font:inherit; font-weight:600; cursor:pointer; background:var(--brand); color:#fff }
+  button.ghost { background:#fff; color:var(--ink); border:1px solid var(--line) }
+  .tag { font-size:12px; font-weight:600; padding:2px 8px; border-radius:99px }
+  .Confirmed { background:var(--okbg); color:var(--ok) } .Declined { background:#f2f4f7; color:#344054 }
+  .Flagged, .Opt-out { background:var(--errbg); color:var(--err) } .None { background:var(--warnbg); color:var(--warn) }
+  .inline { display:flex; gap:6px } .inline input { width:150px }
+  .stats { display:flex; gap:12px; flex-wrap:wrap; margin-top:12px }
+  .stat { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:10px 14px; min-width:140px }
+  .stat b { display:block; font-size:20px }
+  .stat span { color:var(--mute); font-size:13px }
+</style>
+</head>
+<body><div class="wrap">
+
+<header>
+  <h1>Nutricia reminders</h1>
+  {% if cfg.sender_mode == 'dryrun' %}<span class="pill dry">DRY RUN: nothing is actually sent</span>
+  {% elif cfg.test_mode %}<span class="pill dry">TEST MODE: all texts go to {{ cfg.test_phone }}</span>
+  {% else %}<span class="pill live">LIVE: texts go to patients</span>{% endif %}
+</header>
+
+{% with msgs = get_flashed_messages(with_categories=true) %}
+  {% for cat, m in msgs %}<div class="banner b-{{ cat }}">{{ m }}</div>{% endfor %}
+{% endwith %}
+
+{% if stale %}
+<div class="banner b-stale">The patient list was last updated {{ updated.strftime('%d/%m/%Y %H:%M') if updated else 'never' }}.
+  Open the main file in <b>desktop Excel</b> and save it to refresh, then reload this page.</div>
+{% else %}
+<div class="banner b-info">Patient list updated {{ updated.strftime('%d/%m/%Y %H:%M') }}. Showing everyone due in the next {{ cfg.lead_days }} days.</div>
+{% endif %}
+
+<div class="stats">
+  <div class="stat"><b>{{ rows|selectattr('blocked','none')|list|length }}</b><span>ready to text</span></div>
+  <div class="stat"><b>{{ rows|rejectattr('blocked','none')|list|length }}</b><span>held back</span></div>
+  <div class="stat"><b>{{ sent_today }}</b><span>logged today</span></div>
+</div>
+
+<h2>1. Review</h2>
+<form method="post" action="{{ url_for('send_approved') }}">
+  <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+  <input type="hidden" name="cycle_start" value="{{ cycle_start }}">
+  <div class="card"><table>
+    <thead><tr><th><input type="checkbox" id="all" checked aria-label="Tick all"></th><th>Patient</th><th>Mobile</th><th>Due</th><th>Text preview</th></tr></thead>
+    <tbody>
+    {% for r in rows %}
+      <tr class="{{ 'blocked' if r.blocked }}">
+        <td>{% if not r.blocked %}<input type="checkbox" name="pick" value="{{ r.p.row }}" class="pick" checked>{% endif %}</td>
+        <td>{{ r.p.name }}</td>
+        <td>{{ r.p.phone or r.p.phone_raw }}</td>
+        <td>{{ r.p.due.strftime('%a %d/%m') }}</td>
+        <td class="msg">{% if r.blocked %}<span class="why">{{ r.blocked }}</span>{% else %}{{ r.msg }}{% endif %}</td>
+      </tr>
+    {% else %}
+      <tr><td colspan="5">Nobody is due in the next {{ cfg.lead_days }} days.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  <div class="bar">
+    <input type="text" name="approved_by" placeholder="Pharmacist initials" maxlength="40" required>
+    <button type="submit">Send approved</button>
+  </div>
+</form>
+
+{% if problems %}
+<h2>Needs fixing in the main sheet</h2>
+<div class="card"><table>
+  <thead><tr><th>Patient</th><th>Problem</th></tr></thead>
+  <tbody>{% for p in problems %}<tr><td>{{ p.name or '(no name)' }}</td><td class="why">{{ p.problem }}</td></tr>{% endfor %}</tbody>
+</table></div>
+{% endif %}
+
+<h2 id="replies">2. Replies</h2>
+<div class="bar" style="margin:0 0 10px">
+  <form method="post" action="{{ url_for('check_replies') }}"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><button class="ghost">Check for replies</button></form>
+  {% if cfg.sender_mode == 'dryrun' %}
+  <form method="post" action="{{ url_for('pretend_day') }}"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><button class="ghost">Pretend a day has passed (demo)</button></form>
+  <form method="post" action="{{ url_for('reset_demo') }}"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><button class="ghost">Reset demo log</button></form>
+  {% endif %}
+</div>
+<div class="card"><table>
+  <thead><tr><th>Sent</th><th>Patient</th><th>Due</th><th>Status</th><th>Reply</th>{% if cfg.sender_mode == 'dryrun' %}<th>Fake reply (demo)</th>{% endif %}</tr></thead>
+  <tbody>
+  {% for r in recent %}
+    <tr>
+      <td>{{ r.LoggedAt }}<br><span class="msg">by {{ r.ApprovedBy }}</span></td>
+      <td>{{ r.Name }}</td>
+      <td>{{ r.DueDate }}</td>
+      <td><span class="tag {{ r.ReplyStatus or 'None' }}">{{ r.ReplyStatus or 'No reply' }}</span></td>
+      <td class="msg">{{ r.Reply or '' }}</td>
+      {% if cfg.sender_mode == 'dryrun' %}
+      <td><form method="post" action="{{ url_for('simulate_reply') }}" class="inline">
+        <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+        <input type="hidden" name="phone" value="{{ r.Phone }}">
+        <input type="text" name="text" placeholder="e.g. YES" maxlength="300">
+        <button class="ghost">Add</button></form></td>
+      {% endif %}
+    </tr>
+  {% else %}
+    <tr><td colspan="6">No texts sent yet.</td></tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+
+<h2 id="followup">3. No reply, call these</h2>
+<p class="msg">Texted more than {{ cfg.follow_up_after_hours or 24 }} hours ago with no answer. Call them, then add what they said as a reply.</p>
+<div class="card"><table>
+  <thead><tr><th>Patient</th><th>Mobile</th><th>Due</th><th>Texted</th><th>Waiting</th></tr></thead>
+  <tbody>
+  {% for r in follow_up %}
+    <tr><td>{{ r.Name }}</td><td>{{ r.Phone }}</td><td>{{ r.DueDate }}</td><td>{{ r.LoggedAt }}</td><td>{{ r.HoursWaiting }} h</td></tr>
+  {% else %}
+    <tr><td colspan="5">Nobody to chase right now.</td></tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+
+</div>
+<script>
+  const all = document.getElementById('all');
+  if (all) all.addEventListener('change', () => document.querySelectorAll('.pick').forEach(c => c.checked = all.checked));
+</script>
+</body></html>

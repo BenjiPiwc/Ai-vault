@@ -1,0 +1,29 @@
+{
+  "searches": [
+    {"term": "pharmacy", "must_have_type": ["pharmacy", "drugstore"]}
+  ],
+  "area_suffix": "NSW",
+  "suburbs": [
+    "Sydney CBD", "Surry Hills", "Newtown", "Glebe", "Leichhardt", "Balmain", "Marrickville", "Redfern",
+    "Bondi", "Bondi Junction", "Randwick", "Maroubra", "Coogee", "Double Bay", "Paddington", "Kensington",
+    "Mascot", "Rockdale", "Kogarah", "Hurstville", "Sutherland", "Cronulla", "Miranda", "Engadine",
+    "Bankstown", "Campsie", "Strathfield", "Burwood", "Ashfield", "Five Dock", "Concord", "Drummoyne",
+    "Parramatta", "Westmead", "Merrylands", "Auburn", "Granville", "Liverpool", "Fairfield", "Cabramatta",
+    "Campbelltown", "Camden", "Narellan", "Penrith", "St Marys", "Blacktown", "Mount Druitt", "Rouse Hill",
+    "Castle Hill", "Baulkham Hills", "Epping", "Ryde", "Eastwood", "Macquarie Park", "Chatswood", "Lane Cove",
+    "North Sydney", "Crows Nest", "Mosman", "Neutral Bay", "Manly", "Dee Why", "Brookvale", "Mona Vale",
+    "Hornsby", "Pennant Hills", "Gordon", "Wahroonga", "Lindfield", "Turramurra"
+  ],
+  "skip_if_name_or_website_contains": [
+    "chemist warehouse", "chemistwarehouse", "my chemist", "mychemist", "priceline", "pharmacy 4 less",
+    "pharmacy4less", "discount drug store", "discountdrugstores", "good price pharmacy", "goodpricepharmacy",
+    "star discount chemist", "stardiscountchemist", "costco", "woolworths", "coles", "hospital"
+  ],
+  "banner_groups": [
+    "terrywhite", "terry white", "chemmart", "amcal", "blooms", "soul pattinson", "pharmasave",
+    "chemist king", "advantage pharmacy", "national pharmacies", "capital chemist", "malouf",
+    "wizard pharmacy", "united discount chemist", "guardian pharmacy", "cincotta"
+  ],
+  "max_pages_per_search": 3,
+  "website_pages_to_check": 4
+}

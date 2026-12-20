@@ -1,0 +1,6 @@
+' Paste this into the "ThisWorkbook" code window (not a module).
+' It runs the copy every time the main file is saved.
+
+Private Sub Workbook_AfterSave(ByVal Success As Boolean)
+    If Success Then UpdateMirror
+End Sub
